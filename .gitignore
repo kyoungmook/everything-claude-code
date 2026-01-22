@@ -24,3 +24,5 @@ node_modules/
 # Personal configs (if any)
 personal/
 private/
+
+.claude/
