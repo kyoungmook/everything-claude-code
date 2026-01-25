@@ -33,4 +33,5 @@ venv/
 personal/
 private/
 
+examples/sessions/*.tmp
 .claude/
