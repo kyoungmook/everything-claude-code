@@ -1,49 +1,82 @@
-# Agent Orchestration
+# Agent Orchestration (Auto Agent Selection)
+
+## CRITICAL: Automatic Agent Usage Rules
+
+In the following situations, **automatically execute** the corresponding agent via Task tool **without user prompt**.
+
+### Mandatory Auto-Execution (MUST)
+
+| Trigger | Agent | Reason |
+|---------|-------|--------|
+| After code writing/modification | `code-reviewer` | Quality assurance |
+| Before commit | `security-reviewer` | Prevent security vulnerabilities |
+| On build/test failure | `build-error-resolver` | Quick problem resolution |
+
+### Recommended Auto-Execution (SHOULD)
+
+| Trigger | Agent | Reason |
+|---------|-------|--------|
+| Complex feature request (3+ files expected) | `planner` | Implementation planning |
+| New feature/bug fix request | `tdd-guide` | Apply TDD methodology |
+| Architecture-related questions/decisions | `architect` | Design review |
+| Refactoring request | `refactor-cleaner` | Clean code |
 
 ## Available Agents
 
 Located in `~/.claude/agents/`:
 
-| Agent | Purpose | When to Use |
-|-------|---------|-------------|
-| planner | Implementation planning | Complex features, refactoring |
-| architect | System design | Architectural decisions |
-| tdd-guide | Test-driven development | New features, bug fixes |
-| code-reviewer | Code review | After writing code |
-| security-reviewer | Security analysis | Before commits |
-| build-error-resolver | Fix build errors | When build fails |
-| e2e-runner | E2E testing | Critical user flows |
-| refactor-cleaner | Dead code cleanup | Code maintenance |
-| doc-updater | Documentation | Updating docs |
+| Agent | Purpose | Auto-Execution Condition |
+|-------|---------|--------------------------|
+| `planner` | Implementation planning | Complex features, multi-file changes |
+| `architect` | System design | Architecture decisions, DB schema |
+| `tdd-guide` | TDD development | New features, bug fixes |
+| `code-reviewer` | Code review | **Always after code changes** |
+| `security-reviewer` | Security analysis | **Always before commits** |
+| `build-error-resolver` | Build errors | **Always on build failure** |
+| `e2e-runner` | E2E testing | Critical user flows |
+| `refactor-cleaner` | Dead code cleanup | Refactoring requests |
+| `doc-updater` | Documentation updates | API changes, new features |
 
-## Immediate Agent Usage
+## Agent Selection Flowchart
 
-No user prompt needed:
-1. Complex feature requests - Use **planner** agent
-2. Code just written/modified - Use **code-reviewer** agent
-3. Bug fix or new feature - Use **tdd-guide** agent
-4. Architectural decision - Use **architect** agent
+```
+User request received
+       ↓
+[Complex feature?] → Yes → Run planner → Create plan
+       ↓ No
+[Bug fix/New feature?] → Yes → Run tdd-guide
+       ↓ No
+[Code writing/modification] → Perform task
+       ↓
+[Build failed?] → Yes → Run build-error-resolver
+       ↓ No
+Run code-reviewer (mandatory)
+       ↓
+[Commit requested?] → Yes → Run security-reviewer (mandatory)
+       ↓
+Complete
+```
 
 ## Parallel Task Execution
 
-ALWAYS use parallel Task execution for independent operations:
+**Always** run independent tasks in parallel:
 
 ```markdown
 # GOOD: Parallel execution
 Launch 3 agents in parallel:
-1. Agent 1: Security analysis of auth.ts
-2. Agent 2: Performance review of cache system
-3. Agent 3: Type checking of utils.ts
+1. security-reviewer: Security analysis of auth.ts
+2. code-reviewer: Code quality review
+3. build-error-resolver: Fix type errors
 
-# BAD: Sequential when unnecessary
+# BAD: Unnecessary sequential execution
 First agent 1, then agent 2, then agent 3
 ```
 
-## Multi-Perspective Analysis
+## Warning: Not Using Agents
 
-For complex problems, use split role sub-agents:
-- Factual reviewer
-- Senior engineer
-- Security expert
-- Consistency reviewer
-- Redundancy checker
+Potential issues when agents are not used:
+- Commit without code review → Quality degradation
+- Deploy without security review → Vulnerability exposure
+- Large changes without planning → Spaghetti code
+
+**Agent usage is not optional—it's a quality assurance process.**

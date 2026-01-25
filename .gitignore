@@ -21,9 +21,17 @@ Thumbs.db
 # Node
 node_modules/
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+*.egg-info/
+
 # Personal configs (if any)
 personal/
 private/
 
-# Session templates (not committed)
 examples/sessions/*.tmp
+.claude/
