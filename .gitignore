@@ -34,4 +34,7 @@ personal/
 private/
 
 examples/sessions/*.tmp
+
+# Local drafts
+marketing/
 .claude/
